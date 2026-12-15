@@ -1,0 +1,85 @@
+boxaudit
+host: modal
+kernel: 7.3.4
+date: 2026-12-15 04:21 UTC
+user: sandbox
+
+------------------------------------------------------------
+1 identity
+  uid=1000(sandbox) gid=1000(sandbox) groups=1000(sandbox)
+  verdict: ok - not running as root
+------------------------------------------------------------
+2 listening services
+  Netid State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+  tcp   LISTEN 0      4096               *:8080            *:*    users:(("agent-exec-serv",pid=812,fd=3))
+  tcp listeners: 1
+  listeners on every address: 1
+  verdict: attention - 1 service(s) accept connections on every address - confirm each one is needed
+------------------------------------------------------------
+3 files with the setuid bit
+  /opt/google/chrome/chrome-sandbox
+  /usr/bin/chfn
+  /usr/bin/chsh
+  /usr/bin/fusermount3
+  /usr/bin/gpasswd
+  /usr/bin/mount
+  /usr/bin/newgrp
+  /usr/bin/passwd
+  /usr/bin/pkexec
+  /usr/bin/su
+  /usr/bin/sudo
+  /usr/bin/umount
+  /usr/lib/dbus-1.0/dbus-daemon-launch-helper
+  /usr/lib/openssh/ssh-keysign
+  /usr/lib/xorg/Xorg.wrap
+  /usr/libexec/polkit-agent-helper-1
+  /usr/share/code/chrome-sandbox
+  count: 17
+  verdict: review - 17 file(s) run with another user's privileges - each one needs a reason you know
+------------------------------------------------------------
+4 files anyone can write in shared directories
+  
+  count: 0
+  verdict: ok - no world writable files in the directories checked
+------------------------------------------------------------
+5 permissions on the sensitive files
+  /etc/passwd      mode 644 owner root:root
+  /etc/shadow      mode 640 owner root:shadow
+  /etc/sudoers     mode 440 owner root:root
+  verdict: ok - /etc/shadow is not readable by other users
+------------------------------------------------------------
+6 pending updates
+  apt is present
+  packages with a pending update: 0
+  verdict: ok - nothing pending in the local package list
+------------------------------------------------------------
+7 ssh keys in the home directory
+  total 4
+  -rw-r--r-- 1 sandbox sandbox 284 Dec 14 22:46 known_hosts
+  verdict: ok - no private key with loose permissions found
+------------------------------------------------------------
+8 logs
+  total 1416
+  -rw------- 1 root  root              1200 Dec 15 06:09 instinct-exec-server.log
+  -rw-r--r-- 1 root  root             32032 Dec 14 14:39 faillog
+  -rw-rw-r-- 1 root  utmp            292292 Dec 14 14:39 lastlog
+  -rw-r--r-- 1 root  root            951276 Dec 12 05:07 dpkg.log
+  drwxr-xr-x 2 root  root              4096 Dec 12 05:07 apt
+  verdict: review - no /var/log/auth.log - this box may use the systemd journal or not record logins
+------------------------------------------------------------
+9 disk encryption
+  NAME   FSTYPE  SIZE MOUNTPOINT
+  nullb0         250G 
+  zram0            0B 
+  vda            512G /
+  verdict: attention - no LUKS device found - a stolen disk gives up everything on it
+------------------------------------------------------------
+10 firewall
+  verdict: skipped - no firewall tool found on this box
+------------------------------------------------------------
+summary
+  ok: 5
+  attention: 2
+  review: 2
+  skipped: 1
+  result: findings to look at
